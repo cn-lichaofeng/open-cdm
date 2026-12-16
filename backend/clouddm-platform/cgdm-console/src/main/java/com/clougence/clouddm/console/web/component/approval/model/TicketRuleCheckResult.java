@@ -31,5 +31,6 @@ public class TicketRuleCheckResult {
     private String        desc;
     private RuleLevel     ruleLevel;
     private long          hitCount;
+    private Object        result;
     private List<Integer> lines = new ArrayList<>();
 }

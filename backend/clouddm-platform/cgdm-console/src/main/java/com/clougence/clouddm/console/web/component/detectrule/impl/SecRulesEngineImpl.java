@@ -37,6 +37,7 @@ import com.clougence.clouddm.sdk.sql.SqlEngineSpi;
 import com.clougence.clouddm.sdk.sql.analysis.behavior.TargetType;
 import com.clougence.clouddm.sdk.sql.analysis.security.ContextInfo;
 import com.clougence.clouddm.sdk.sql.analysis.security.SecDomainResolveSpi;
+import com.clougence.clouddm.sdk.sql.parser.SplitAnalysisSpi;
 import com.clougence.clouddm.sdk.ui.browser.DsBrowseSpi;
 import com.clougence.schema.umi.struts.UmiTypes;
 import com.clougence.utils.CollectionUtils;
@@ -90,6 +91,8 @@ public class SecRulesEngineImpl implements SecRulesEngine {
         if (resolveSpi == null) {
             return SecRulesCheckSession4Disabled.getInstance();
         }
+        SplitAnalysisSpi splitSpi = sqlEngine == null ? null : sqlEngine.splitAnalysisSpi(context.getSqlParameters());
+        List<CheckerRule> ticketRules = rules.getTicketRuleList() == null ? Collections.emptyList() : rules.getTicketRuleList();
 
         List<PreparedRule> preparedRules = new ArrayList<>(rules.getQueryRuleList().size());
         for (CheckerRule checkerRule : rules.getQueryRuleList()) {
@@ -129,6 +132,8 @@ public class SecRulesEngineImpl implements SecRulesEngine {
             this.secRulesService.checkerSpi(),
             context,
             List.copyOf(genericRules),
-            Collections.unmodifiableMap(rulesByTarget));
+            Collections.unmodifiableMap(rulesByTarget),
+            splitSpi,
+            ticketRules);
     }
 }

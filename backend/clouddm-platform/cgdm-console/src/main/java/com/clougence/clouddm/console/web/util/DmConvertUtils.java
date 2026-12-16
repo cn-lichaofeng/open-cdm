@@ -164,6 +164,7 @@ public class DmConvertUtils {
             checked.setRuleLevel(level);
             checked.setHitCount(result.getHitCountMap().getOrDefault(name, 0L));
             checked.setDesc(result.getMessageMap().get(name));
+            checked.setResult(result.getResult().get(name));
             Set<Integer> lines = result.getScriptMap().get(name);
             if (lines != null && !lines.isEmpty()) {
                 checked.setLines(lines.stream().sorted().toList());
@@ -1591,6 +1592,12 @@ public class DmConvertUtils {
             }
 
             vo.setSenModeI18n(DmI18nUtils.getMessage(vo.getSenMode().getI18nKey()));
+        } else if (defDO.getRuleKind() == RuleKind.TICKET) {
+            if (refererDO != null && refererDO.getWarnLevel() != null) {
+                vo.setWarnLevel(refererDO.getWarnLevel());
+            } else {
+                vo.setWarnLevel(WarnLevel.FAILURE);
+            }
         }
 
         return vo;

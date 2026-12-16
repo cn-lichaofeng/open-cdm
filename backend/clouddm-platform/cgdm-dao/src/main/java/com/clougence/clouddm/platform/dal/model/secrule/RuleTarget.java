@@ -44,6 +44,7 @@ public enum RuleTarget {
     Insert("RDB_INSERT", TargetType.Insert),
     Update("RDB_UPDATE", TargetType.Update),
     Delete("RDB_DELETE", TargetType.Delete),
+    Ticket("RDB_Ticket", TargetType.Ticket),
 
     ;
 

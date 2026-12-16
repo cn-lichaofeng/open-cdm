@@ -15,6 +15,10 @@
  */
 package com.clougence.clouddm.console.web.component.detectrule;
 
+import java.io.Reader;
+
+import com.clougence.clouddm.base.metadata.ds.DataSourceConfig;
+
 /**
  * Reusable rule-checking context for a sequence of SQL statements.
  * @author clougence
@@ -24,4 +28,12 @@ public interface SecRulesCheckSession {
     boolean isEnabled();
 
     SecRulesCheckResult applyCheck(String querySql, int baseCodeLine, int baseCodeColumn);
+
+    default void applyTicketCheck(DataSourceConfig dsConfig, Reader reader) {
+        // no-op
+    }
+
+    default SecRulesCheckResult toCheckResult() {
+        return new SecRulesCheckResult();
+    }
 }

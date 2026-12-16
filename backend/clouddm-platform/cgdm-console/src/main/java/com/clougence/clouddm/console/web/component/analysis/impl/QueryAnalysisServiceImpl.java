@@ -15,6 +15,7 @@
  */
 package com.clougence.clouddm.console.web.component.analysis.impl;
 
+import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.*;
@@ -129,9 +130,34 @@ public class QueryAnalysisServiceImpl implements QueryAnalysisService {
         if (!session.isEnabled()) {
             return Stream.empty();
         }
-        return analysisSpi.splitScriptStream(reader, queryArgs, baseCodeLine, baseCodeColumn)
+
+        String sqlContent = readAll(reader);
+
+        // 1. ticket-level accumulated statistics first.
+        session.applyTicketCheck(dsConfig, new StringReader(sqlContent));
+        SecRulesCheckResult ticketResult = session.toCheckResult();
+
+        // 2. query-level per-statement checks.
+        Stream<SecRulesCheckResult> queryResults = analysisSpi.splitScriptStream(new StringReader(sqlContent), queryArgs, baseCodeLine, baseCodeColumn)
             .map(s -> session.applyCheck(s.getScript(), s.getBodyStartCodeLine(), s.getBodyStartCodeColumn()))
             .filter(r -> !r.isAllSuccess());
+
+        Stream<SecRulesCheckResult> ticketStream = ticketResult.isAllSuccess() ? Stream.empty() : Stream.of(ticketResult);
+        return Stream.concat(ticketStream, queryResults);
+    }
+
+    private static String readAll(Reader reader) {
+        try {
+            StringBuilder out = new StringBuilder();
+            char[] buffer = new char[4096];
+            int read;
+            while ((read = reader.read(buffer)) != -1) {
+                out.append(buffer, 0, read);
+            }
+            return out.toString();
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to read SQL content", e);
+        }
     }
 
     @Override

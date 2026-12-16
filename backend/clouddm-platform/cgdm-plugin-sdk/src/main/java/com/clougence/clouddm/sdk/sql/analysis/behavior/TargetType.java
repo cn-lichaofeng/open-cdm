@@ -153,6 +153,8 @@ public enum TargetType {
     // Named physical data parts, distinct from logical partitions and files.
     DataPart(null),
 
+    Ticket(null),
+
     ;
 
     private final UmiTypes umiType;
